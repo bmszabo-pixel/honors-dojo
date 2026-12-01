@@ -1,0 +1,10 @@
+#!/bin/sh
+
+if command -v sl >/dev/null 2>&1; then
+    sl -e
+    echo ""
+    cat /flag
+else
+    echo "No train has pulled into the station yet!"
+    echo "Get 'sl' onto your PATH with a nix shell, then run me again from inside that shell."
+fi

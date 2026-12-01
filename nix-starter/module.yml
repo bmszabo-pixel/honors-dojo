@@ -1,0 +1,332 @@
+name: Nix Starter
+  
+resources:
+  - name: "The Nix CLI"
+    type: markdown
+    content: |
+      # The Nix CLI
+
+      **Nix** is a package manager built around one big idea that every package is built
+      in isolation and stored by a unique hash. This allwos builds to be reproducible and never
+      clobber each other.
+
+      ## The Nix store
+
+      Everything Nix builds lives in the **Nix store**, under `/nix/store/`. Each
+      package gets its own directory named by a hash of *all* its inputs, see the example bellow.
+
+      ```
+      /nix/store/abcd1234...-hello-2.12.1/
+      ```
+
+      Change any input and the hash changes, so two versions of a package coexist
+      without conflict. Nothing is installed "globally" the way `apt` or `brew` does it.
+
+      ## Packages live in nixpkgs
+
+      **nixpkgs** is the giant collection of package definitions. You refer to a
+      package in it with the syntax:
+
+      ```
+      nixpkgs#<name>
+      ```
+
+      For example `nixpkgs#hello`, `nixpkgs#cowsay`, `nixpkgs#jq`.
+
+      ## Building a package
+
+      To build a package into the store, use `nix build`:
+
+      ```
+      nix build nixpkgs#hello
+      ```
+
+      By default this also creates a `result` symlink in your current directory
+      pointing at the built package in the store. If you just want it in the store
+      without the symlink, add `--no-link`:
+
+      ```
+      nix build --no-link nixpkgs#hello
+      ```
+
+      Once built you can run it straight from the store.
+
+      ```
+      ./result/bin/hello
+      ```
+
+      ## Notes for this module
+
+      - **No internet.** Every package you'll need is already in the Nix store. You
+        don't download anything. The `nix build` just realizes what's already there and will use it.
+      - **First command is slow.** Nix here runs through *nix-portable*, so the very
+        first `nix` command in a fresh challenge takes a bit to warm up. After that
+        it's fast.
+
+      ---
+
+      **You're ready for the first challenge:** build the `hello` package, then run
+      `/challenge/run`.
+
+  - name: "The Nix CLI"
+    type: markdown
+    content: |
+      # Nix Shells
+
+      In the last reading you *built* a package into the store. That's useful, but
+      oftentimes you don't want to install something permanently. You just need a tool
+      for a few minutes and then want it gone. Instead of installing something quickly and
+      then spending 20 minutes removing it from your system, Nix thought ahead and gave us
+      **`nix shell`**.
+
+      ## Ephemeral environments
+
+      `nix shell` drops you into a new shell where one or more packages are on your
+      `PATH`:
+
+      ```
+      nix shell nixpkgs#sl
+      ```
+
+      Now try running `sl` (it's what you get when you fat-finger `ls`, a steam
+      locomotive chugging across your screen). Type `exit`, or press Ctrl-D and it's
+      gone. Your actual system was never touched. No global install, no leftovers,
+      no cleanup. This is one of Nix's superpowers, it lets you try any tool in `nixpkgs`
+      without polluting your environment.
+
+      You can also pull in several at once:
+
+      ```
+      nix shell nixpkgs#cowsay nixpkgs#jq
+      ```
+
+      ## Running a single command
+
+      If you only want to run *one* command with a package available, use the `-c` flag
+      which is shorthand for command. It enters the shell, runs your command, and exits automatically:
+
+      ```
+      nix shell nixpkgs#cowsay -c cowsay "hello from nix"
+      ```
+
+      This is handy for scripts, or when you don't want to stay in the sub-shell.
+
+      ## Why this matters
+
+      Compare this to `apt install`, `brew install` or `choco install` which all change your whole system
+      and stick around until you remember to remove them. With `nix shell`, the tool
+      exists only inside that shell session. This makes it perfect for one-off tasks,
+      testing, and reproducible scripts.
+
+      ## Notes
+
+      - The package has to already be in the store. Everything the challenge needs is pre-built.
+      - `PATH` only changes *inside* the shell `nix shell` gives you. Run things from within it.
+
+      ---
+
+      **You're ready for the next challenge:** get a tool onto your `PATH` with a Nix
+      shell, then run `/challenge/run` from inside that shell. Choo choo, no stops till flagtown! 🚂
+
+  - name: "The Nix Language"
+    type: markdown
+    content: |
+      # The Nix Language
+
+      So far you've *used* Nix commands. But Nix is also a **programming language** which may surprise you.
+      It is a small, pure and functional one at that. Every package, shell, and config you've ever touched
+      is ultimately described by a Nix expression. It is now time to read and write some.
+
+      ## It's an expression language
+
+      Nix has no statements, only **expressions** that evaluate to a specific **value**.
+      You can evaluate any expression with `nix eval`:
+
+      ```
+      nix eval --expr '1 + 1'
+      ```
+
+      That prints `2`. The `--expr` flag means "evaluate this string of Nix code."
+
+      ## The basic values
+
+      ```nix
+      42                      # integer
+      3.14                    # float
+      "hello"                 # string
+      true                    # boolean
+      [ 1 2 3 ]               # list (space-separated, no commas!)
+      { x = 1; y = 2; }       # attribute set (like a dict/object)
+      ```
+
+      Two things that trip some people up:
+      - Lists are **space-separated**, not comma-separated: `[ 1 2 3 ]`.
+      - Every attribute in a set ends with a **semicolon**: `{ a = 1; b = 2; }`.
+
+      ## Attribute sets
+
+      Attribute sets otherwise known as "attrsets" are the heart of Nix. Packages and configs are
+      just big attrsets that then get evaluated. You access a field with a dot, similar to accessing items in JSON objects in JavaScript:
+
+      ```nix
+      { name = "nix"; version = 2; }.version      # evaluates to 2
+      ```
+
+      ## let ... in
+
+      `let` binds names you can reuse, and `in` is the expression that uses them:
+
+      ```nix
+      let
+        x = 10;
+        y = 20;
+      in
+        x + y           # evaluates to 30
+      ```
+
+      ## Functions
+
+      Functions are written `argument: body`. There are no parentheses and no `return` statements:
+
+      ```nix
+      let
+        double = n: n * 2;
+      in
+        double 21       # evaluates to 42
+      ```
+
+      Calling a function is just writing it next to its argument: `double 21`.
+
+      ## Evaluating a file
+
+      Instead of `--expr`, you can put an expression in a file and evaluate it with
+      `-f`:
+
+      ```nix
+      # answer.nix
+      let
+        x = 6;
+        y = 7;
+      in
+        x * y
+      ```
+
+      ```
+      nix eval -f answer.nix
+      ```
+
+      That prints `42`.
+
+      ## Notes
+
+      - `nix eval` is **pure evaluation**, it has no building, no network. Perfect for
+        learning the language.
+      - Whitespace and newlines don't matter, semicolons and the structure do. If that
+      reminds you of C++ or Java, you're right. It's essentially the same idea and semicolons are the
+      bread and butter for the Nix parser.
+
+      ---
+
+      **You're ready for the next challenge:** write a Nix expression in a file and
+      evaluate it to the value the challenge asks for.
+
+  - name: "Writing a Derivation"
+    type: markdown
+    content: |
+      # Writing a Derivation
+
+      Everything Nix builds, from `hello` to an entire operating system, is described
+      by a **derivation**: a pure, reproducible recipe that takes inputs and produces
+      an output in the Nix store. So far you've *used* derivations other people wrote.
+      Now you'll write your own.
+
+      ## mkDerivation
+
+      The standard way to define a derivation is `stdenv.mkDerivation`. You pass it an
+      attribute set describing what to build:
+
+      ```nix
+      let
+        pkgs = import <nixpkgs> {};
+      in
+      pkgs.stdenv.mkDerivation {
+        name = "my-derivation";
+        dontUnpack = true;
+        installPhase = ''
+          mkdir -p $out
+          echo "hello from my build" > $out/message.txt
+        '';
+      }
+      ```
+
+      Let's break that down.
+
+      ## import <nixpkgs>
+
+      ```nix
+      pkgs = import <nixpkgs> {};
+      ```
+
+      The following loads the whole nixpkgs set so you can use `stdenv.mkDerivation`
+      and everything else. `<nixpkgs>` is a reference to the nixpkgs that ships in
+      this environment, again there is no download needed. It is to be noted that on real systems this
+      phase would start downloading packages from the nix registry.
+
+      ## $out — where your output goes
+
+      Every derivation gets an output path in the store, available during the build as
+      the variable **`$out`**. Your job is to put files there. When the build
+      finishes, `$out` *is* your package:
+
+      ```
+      /nix/store/<hash>-my-derivation/message.txt
+      ```
+
+      ## Phases
+
+      `mkDerivation` builds in **phases** (unpack, build, install, …). For a simple
+      build you override just the ones you need:
+
+      - `dontUnpack = true;` — we have no source archive to unpack, so skip it.
+      - `installPhase` — shell commands that populate `$out`.
+
+      The `''  ''` double-single-quote syntax is a multi-line string, perfect for
+      shell snippets.
+
+      ## Building it
+
+      Build a derivation from a file with `nix-build`:
+
+      ```
+      nix-build drv.nix
+      ```
+
+      This creates a `result` symlink pointing at your output in the store:
+
+      ```
+      cat result/message.txt
+      ```
+
+      ## Notes
+
+      - Builds here run **offline** against packages already in the store.
+      - The build happens in an isolated sandbox — only your declared inputs and `$out`
+        exist. That isolation is what makes Nix builds reproducible.
+
+      ---
+
+      **You're ready for the final challenge:** write a derivation whose output
+      contains a file with the text the challenge asks for, then build it.
+
+challenges:
+  - id: hello-nix
+    name: Hello, Nix
+
+  - id: nix-shell
+    name: Entering a Shell
+
+  - id: writing-derivations
+    name: Your First Derivation
+
+  - id: home-manager
+    name: Home Manager

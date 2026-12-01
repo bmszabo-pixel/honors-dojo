@@ -1,0 +1,22 @@
+#!/bin/sh
+FILE="$1"
+
+[ -z "$FILE" ] && { 
+    echo "Usage: /challenge/run <file.nix>" 
+    exit 1 
+}
+
+[ -f "$FILE" ] || { 
+    echo "File not found: $FILE" 
+    exit 1
+}
+
+OUT=$(nix-build "$FILE" --no-out-link 2>/dev/null)
+
+if [ -n "$OUT" ] && nix store cat "$OUT/message.txt" 2>/dev/null | grep -q "nix derivations rock"; then
+    echo "Your derivation built and the output looks right!"
+    cat /flag
+else
+    echo "Not quite — build it so that \$out/message.txt contains: nix derivations rock"
+    [ -n "$OUT" ] && echo "Your output path: $OUT"
+fi

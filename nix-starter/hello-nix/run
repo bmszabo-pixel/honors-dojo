@@ -1,0 +1,7 @@
+#!/bin/sh
+if nix build --no-link nixpkgs#hello 2>/dev/null; then
+    echo "Nice — you built the hello package!"
+    cat /flag
+else
+    echo "Not yet. Try: nix build nixpkgs#hello"
+fi

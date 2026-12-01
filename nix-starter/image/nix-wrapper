@@ -1,0 +1,4 @@
+#!/bin/sh
+export NP_LOCATION=/opt/np
+export NIX_CONFIG="$(cat /opt/nix-starter/nix.conf)"
+exec /opt/nix-starter/nix-portable "$(basename "$0")" "$@"
