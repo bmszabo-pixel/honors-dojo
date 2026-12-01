@@ -317,6 +317,70 @@ resources:
 
       **You're ready for the final challenge:** write a derivation whose output
       contains a file with the text the challenge asks for, then build it.
+  
+  - name: "Nix Flakes"
+    type: markdown
+    content: |
+      # Flakes
+
+      You've written loose and unstructured `.nix` files. **Flakes** are the modern, standardized way to
+      package your Nix code and system configs. A single `flake.nix` with clearly declared **inputs** such as
+      dependencies, pinned to exact versions and **outputs**. Pinning is the key idea, it makes a flake builds the same way
+      on any machine, forever.
+
+      ## The shape of a flake
+
+      ```nix
+      {
+        inputs.nixpkgs.url = "nixpkgs";
+
+        outputs = { self, nixpkgs }:
+          let
+            pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          in {
+            packages.x86_64-linux.default = pkgs.stdenv.mkDerivation {
+              name = "flake-build";
+              dontUnpack = true;
+              installPhase = ''
+                mkdir -p $out
+                echo "hello from a flake" > $out/message.txt
+              '';
+            };
+          };
+      }
+      ```
+
+      - `inputs`: what this flake depends on. Here, `nixpkgs`.
+      - `outputs`: a function taking the resolved inputs and returning an attrset.
+      - `packages.<system>.default`: the package `nix build .#` builds by default.
+
+      ## Building a flake
+
+      From the directory containing `flake.nix`:
+
+      ```
+      nix build .#
+      ```
+
+      `.#` means "the default package of the flake in this directory." It creates a
+      `result` symlink just like before.
+
+      ## flake.lock
+
+      The first build writes a **`flake.lock`** recording the exact version of every
+      input. Commit that file and anyone, anywhere, gets a byte-for-byte identical
+      build. Make sure to not edit this file manually, since as with any lock file it 
+      will get overridden the next time you rebuild or install. 
+
+      ## Notes
+
+      - Inputs here resolve from the pinned nixpkgs already in this environment.
+      - Flakes are the foundation of modern NixOS and home-manager configs which we will get to later.
+
+      ---
+
+      **You're ready for the next challenge:** write a `flake.nix` with a package
+      output, then build it with `nix build .#`.
 
 challenges:
   - id: hello-nix
@@ -325,8 +389,17 @@ challenges:
   - id: nix-shell
     name: Entering a Shell
 
+  - id: nix-language
+    name: The Nix Language
+
   - id: writing-derivations
     name: Your First Derivation
+
+  - id: generations
+    name: Generations & Rollbacks
+
+  - id: flakes
+    name: Flakes
 
   - id: home-manager
     name: Home Manager

@@ -21,7 +21,7 @@ RUN NIXPKGS=$(readlink /opt/np/.nix-portable/channels/nixpkgs) \
     && /usr/local/bin/python -c 'import json; p = json.load(open("/tmp/prefetch.json")); json.dump({"version": 2, "flakes": [{"from": {"type": "indirect", "id": "nixpkgs"}, "to": {"type": "path", "path": p["storePath"], "narHash": p["hash"]}}]}, open("/opt/nix-starter/registry.json", "w"))' \
     && echo "flake-registry = /opt/nix-starter/registry.json" >> /opt/nix-starter/nix.conf
 
-RUN nix build --no-link nixpkgs#hello nixpkgs#jq nixpkgs#cowsay nixpkgs#sl nixpkgs#bash nixpkgs#stdenv \
+RUN nix build --no-link nixpkgs#hello nixpkgs#jq nixpkgs#cowsay nixpkgs#sl nixpkgs#home-manager nixpkgs#bash nixpkgs#stdenv \
     && nix-store -q --references $(nix build --no-link --print-out-paths nixpkgs#hello) \
     | grep -- '-glibc-' | grep -v -- '-dev' | head -n1 > /opt/nix-starter/state/store-paths
 

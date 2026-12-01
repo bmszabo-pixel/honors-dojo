@@ -1,0 +1,15 @@
+#!/bin/sh
+
+LIST=$(nix profile list 2>/dev/null)
+HIST=$(nix profile history 2>/dev/null)
+GENS=$(echo "$HIST" | grep -icE "version|generation")
+
+if echo "$LIST" | grep -qi cowsay \
+   && ! echo "$LIST" | grep -qi hello \
+   && [ "${GENS:-0}" -ge 2 ]; then
+    echo "Nice, you successfully rolled back a generation!"
+    cat /flag
+else
+    echo "Not yet. Install cowsay, then hello, then roll back so only cowsay remains."
+    echo "Inspect your state with: nix profile list or nix profile history"
+fi
