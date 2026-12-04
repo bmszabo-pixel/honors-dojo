@@ -227,8 +227,16 @@ resources:
 
       ---
 
-      **You're ready for the next challenge:** write a Nix expression in a file and
-      evaluate it to the value the challenge asks for.
+      **You're ready for the next challenge:** `sl` lives in the store but its not on
+      your `PATH` until a Nix shell provides it. Pull it in, watch the train, and
+      record where it lives:
+
+      ```
+      nix shell nixpkgs#sl -c sl                     
+      nix shell nixpkgs#sl -c which sl > ~/proof.txt
+      ```
+
+      Then run `/challenge/run`. Choo choo, no stops till flagtown! 🚂
 
   - name: "Writing a Derivation"
     type: markdown

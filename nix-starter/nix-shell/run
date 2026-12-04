@@ -1,10 +1,9 @@
 #!/usr/bin/exec-suid -- /bin/bash -p
 
-if command -v sl >/dev/null 2>&1; then
-    sl -e
+if grep -q '/nix/store/.*sl' /home/hacker/proof.txt 2>/dev/null; then
+    echo "All aboard! You have just summoned sl with a nix shell! 🚂"
     echo ""
     cat /flag
 else
     echo "No train has pulled into the station yet!"
-    echo "Get 'sl' onto your PATH with a nix shell, then run me again from inside that shell."
 fi
