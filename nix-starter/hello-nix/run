@@ -1,4 +1,5 @@
-#!/bin/sh
+#!/usr/bin/exec-suid -- /bin/bash -p
+
 if nix build --no-link nixpkgs#hello 2>/dev/null; then
     echo "Nice — you built the hello package!"
     cat /flag
