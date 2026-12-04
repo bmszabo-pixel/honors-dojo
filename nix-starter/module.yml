@@ -1,5 +1,5 @@
 name: Nix Starter
-  
+image: bmszabopixel/nix-starter:latest
 resources:
   - name: "The Nix CLI"
     type: markdown
