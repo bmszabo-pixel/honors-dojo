@@ -1,6 +1,6 @@
 id: nix-honors
 name: Nix Starter
-image: ghcr.io/bmszabo-pixel/nix-starter:latest
+image: bmszabopixel/nix-starter:latest
 description: |
   A hands-on introduction to the Nix package manager and NixOS.
 modules:
