@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/exec-suid -- /bin/bash -p
 
 LIST=$(nix profile list 2>/dev/null)
 HIST=$(nix profile history 2>/dev/null)

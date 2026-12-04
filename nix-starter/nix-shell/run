@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/exec-suid -- /bin/bash -p
 
 if command -v sl >/dev/null 2>&1; then
     sl -e

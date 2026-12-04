@@ -1,4 +1,5 @@
-#!/bin/sh
+#!/usr/bin/exec-suid -- /bin/bash -p
+
 FILE="$1"
 
 [ -z "$FILE" ] && { 

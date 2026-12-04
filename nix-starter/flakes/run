@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/exec-suid -- /bin/bash -p
 
 DIR="${1:-.}"
 OUT=$(nix build "$DIR#default" --no-link --print-out-paths 2>/dev/null)
