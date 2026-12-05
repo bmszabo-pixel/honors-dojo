@@ -242,10 +242,9 @@ resources:
     content: |
       # Writing a Derivation
 
-      Everything Nix builds, from `hello` to an entire operating system, is described
-      by a **derivation**: a pure, reproducible recipe that takes inputs and produces
-      an output in the Nix store. So far you've *used* derivations other people wrote.
-      Now you'll write your own.
+      Everything Nix build is described by a **derivation**. It is a pure, reproducible 
+      recipe that takes inputs and produces an output in the Nix store. So far you've 
+      *used* derivations other people wrote. Now you'll write your own.
 
       ## mkDerivation
 
@@ -274,12 +273,13 @@ resources:
       pkgs = import <nixpkgs> {};
       ```
 
-      The following loads the whole nixpkgs set so you can use `stdenv.mkDerivation`
-      and everything else. `<nixpkgs>` is a reference to the nixpkgs that ships in
-      this environment, again there is no download needed. It is to be noted that on real systems this
-      phase would start downloading packages from the nix registry.
+      This loads the whole nixpkgs set so you can use `stdenv.mkDerivation` and
+      everything else. `<nixpkgs>` is a reference to the nixpkgs that ships in this
+      environment, so there is no download needed. On a real system or in a real CI env, building a
+      derivation would fetch any missing packages as prebuilt binaries from a binary
+      cache, or build them from source if the cache doesn't have them.
 
-      ## $out — where your output goes
+      ## $out: where your output goes
 
       Every derivation gets an output path in the store, available during the build as
       the variable **`$out`**. Your job is to put files there. When the build
@@ -291,39 +291,47 @@ resources:
 
       ## Phases
 
-      `mkDerivation` builds in **phases** (unpack, build, install, …). For a simple
+      `mkDerivation` builds in **phases** (unpack, build, install...). For a simple
       build you override just the ones you need:
 
-      - `dontUnpack = true;` — we have no source archive to unpack, so skip it.
-      - `installPhase` — shell commands that populate `$out`.
+      - `dontUnpack = true;`: we have no source archive to unpack, so skip it.
+      - `installPhase`: shell commands that populate `$out`.
 
       The `''  ''` double-single-quote syntax is a multi-line string, perfect for
       shell snippets.
 
       ## Building it
 
-      Build a derivation from a file with `nix-build`:
+      Build a derivation from a file with `nix-build`, which prints the output's store
+      path:
 
       ```
-      nix-build drv.nix
+      nix-build myfile.nix --no-out-link
       ```
 
-      This creates a `result` symlink pointing at your output in the store:
+      You can read a file from that output with `nix store cat`:
 
       ```
-      cat result/message.txt
+      nix store cat "$(nix-build myfile.nix --no-out-link)/message.txt"
       ```
 
       ## Notes
 
       - Builds here run **offline** against packages already in the store.
-      - The build happens in an isolated sandbox — only your declared inputs and `$out`
+      - The build happens in an isolated sandbox so only your declared inputs and `$out`
         exist. That isolation is what makes Nix builds reproducible.
+      - The store lives inside Nix's own sandbox, so read build outputs with
+        `nix store cat` rather than reading the store path directly.
 
       ---
 
-      **You're ready for the final challenge:** write a derivation whose output
-      contains a file with the text the challenge asks for, then build it.
+      **You're ready for the next challenge:** write a derivation whose output
+      contains a file with the text the challenge asks for, build it, and capture that
+      output into a proof file for the checker:
+
+      ```
+      nix store cat "$(nix-build myfile.nix --no-out-link)/message.txt" > ~/proof.txt
+      ```
   
   - name: "Nix Flakes"
     type: markdown

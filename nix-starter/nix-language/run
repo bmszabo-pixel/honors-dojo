@@ -15,7 +15,7 @@ fi
 RESULT=$(nix eval -f "$FILE" 2>/dev/null)
 
 if [ "$RESULT" = "42" ]; then
-    echo "Correct — your expression evaluated to 42!"
+    echo "Correct! The expression evaluated to 42!"
     cat /flag
 else
     echo "Your file evaluated to: ${RESULT:-<error>}"

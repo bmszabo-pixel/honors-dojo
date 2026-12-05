@@ -7,10 +7,11 @@ containing a file with the exact text:
 
     nix derivations rock
 
-Then build and check it:
+Then build it, capture the output into a proof file, and run the checker:
 
 ```
-/challenge/run myfile.nix
+nix store cat "$(nix-build myfile.nix --no-out-link)/message.txt" > ~/proof.txt
+/challenge/run
 ```
 
 Hint: use `stdenv.mkDerivation` with an `installPhase` that creates `$out` and
