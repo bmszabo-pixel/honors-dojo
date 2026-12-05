@@ -1,13 +1,10 @@
 #!/usr/bin/exec-suid -- /bin/bash -p
 
-DIR="${1:-.}"
-OUT=$(nix build "$DIR#default" --no-link --print-out-paths 2>/dev/null)
-
-if [ -n "$OUT" ] && nix store cat "$OUT/message.txt" 2>/dev/null | grep -q "flakes are reproducible"; then
+if grep -q "flakes are reproducible" /home/hacker/proof.txt 2>/dev/null; then
     echo "Your flake built successfully!"
     cat /flag
 else
     echo "Not quite. Build a flake whose default package writes"
-    echo "'flakes are reproducible' to \$out/message.txt, then point me at its directory:"
-    echo "  /challenge/run <dir-with-flake.nix>"
+    echo "'flakes are reproducible' to \$out/message.txt, then capture it:"
+    echo "  nix store cat \"\$(nix build .#default --no-link --print-out-paths)/message.txt\" > ~/proof.txt"
 fi

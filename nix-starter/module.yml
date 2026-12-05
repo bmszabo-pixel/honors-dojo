@@ -338,10 +338,10 @@ resources:
     content: |
       # Flakes
 
-      You've written loose and unstructured `.nix` files. **Flakes** are the modern, standardized way to
-      package your Nix code and system configs. A single `flake.nix` with clearly declared **inputs** such as
-      dependencies, pinned to exact versions and **outputs**. Pinning is the key idea, it makes a flake builds the same way
-      on any machine, forever.
+      You've written loose and unstructured `.nix` files. **Flakes** are the modern and
+      standardized way to package your Nix code and system configs. They are a single
+      `flake.nix` with clearly declared **inputs** such as dependencies, pinned to exact
+      versions and **outputs**. Pinning is the key idea, this is what makes a flake build the same way on any machine.
 
       ## The shape of a flake
 
@@ -369,6 +369,8 @@ resources:
       - `outputs`: a function taking the resolved inputs and returning an attrset.
       - `packages.<system>.default`: the package `nix build .#` builds by default.
 
+      The file **must** be named exactly `flake.nix`.
+
       ## Building a flake
 
       From the directory containing `flake.nix`:
@@ -377,25 +379,36 @@ resources:
       nix build .#
       ```
 
-      `.#` means "the default package of the flake in this directory." It creates a
-      `result` symlink just like before.
+      `.#` means "the default package of the flake in this directory." You can read a
+      file from the built output with `nix store cat`:
+
+      ```
+      nix store cat "$(nix build .#default --no-link --print-out-paths)/message.txt"
+      ```
 
       ## flake.lock
 
       The first build writes a **`flake.lock`** recording the exact version of every
-      input. Commit that file and anyone, anywhere, gets a byte-for-byte identical
-      build. Make sure to not edit this file manually, since as with any lock file it 
-      will get overridden the next time you rebuild or install. 
+      input. Commit that file to your VCS and anyone, anywhere, gets a byte-for-byte identical
+      build. Don't edit it by hand as with any lock file, it gets regenerated the next
+      time you build.
 
       ## Notes
 
-      - Inputs here resolve from the pinned nixpkgs already in this environment.
-      - Flakes are the foundation of modern NixOS and home-manager configs which we will get to later.
+      - Inputs here resolve from the pinned nixpkgs already in this environment, so
+        builds work offline.
+      - The store lives inside Nix's sandbox, so read outputs with `nix store cat`.
+      - Flakes are the foundation of modern NixOS and home-manager configs, which we'll
+        get to later.
 
       ---
 
-      **You're ready for the next challenge:** write a `flake.nix` with a package
-      output, then build it with `nix build .#`.
+      **You're ready for the next challenge:** write a `flake.nix` with a default
+      package output, build it, and capture that output for the checker:
+
+      ```
+      nix store cat "$(nix build .#default --no-link --print-out-paths)/message.txt" > ~/proof.txt
+      ```
 
 challenges:
   - id: hello-nix
