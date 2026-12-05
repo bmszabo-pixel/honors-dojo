@@ -68,7 +68,7 @@ resources:
       **You're ready for the first challenge:** build the `hello` package, then run
       `/challenge/run`.
 
-  - name: "The Nix CLI"
+  - name: "The Nix Shell"
     type: markdown
     content: |
       # Nix Shells
@@ -121,12 +121,19 @@ resources:
       ## Notes
 
       - The package has to already be in the store. Everything the challenge needs is pre-built.
-      - `PATH` only changes *inside* the shell `nix shell` gives you. Run things from within it.
+      - `PATH` only changes *inside* the shell `nix shell` gives you, you need to pull the tool in there and record what you find for the challenge.
 
       ---
 
-      **You're ready for the next challenge:** get a tool onto your `PATH` with a Nix
-      shell, then run `/challenge/run` from inside that shell. Choo choo, no stops till flagtown! 🚂
+      **You're ready for the next challenge:** `sl` isn't on your `PATH` until a Nix
+      shell provides it. Pull it in and watch the train. You need to record where it lives like so:
+
+      ```
+      nix shell nixpkgs#sl -c sl
+      nix shell nixpkgs#sl -c which sl > ~/proof.txt
+      ```
+
+      Then run `/challenge/run`. Choo choo, no stops till flagtown! 🚂
 
   - name: "The Nix Language"
     type: markdown
@@ -227,16 +234,8 @@ resources:
 
       ---
 
-      **You're ready for the next challenge:** `sl` lives in the store but its not on
-      your `PATH` until a Nix shell provides it. Pull it in, watch the train, and
-      record where it lives:
-
-      ```
-      nix shell nixpkgs#sl -c sl                     
-      nix shell nixpkgs#sl -c which sl > ~/proof.txt
-      ```
-
-      Then run `/challenge/run`. Choo choo, no stops till flagtown! 🚂
+      **You're ready for the next challenge:** write a Nix expression in a file and
+      evaluate it to the value the challenge asks for.
 
   - name: "Writing a Derivation"
     type: markdown
