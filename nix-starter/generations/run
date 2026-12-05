@@ -1,15 +1,15 @@
 #!/usr/bin/exec-suid -- /bin/bash -p
 
-LIST=$(nix profile list 2>/dev/null)
-HIST=$(nix profile history 2>/dev/null)
-GENS=$(echo "$HIST" | grep -icE "version|generation")
+LIST=/home/hacker/list.txt
+HIST=/home/hacker/history.txt
+GENS=$(grep -icE "version|generation" "$HIST" 2>/dev/null)
 
-if echo "$LIST" | grep -qi cowsay \
-   && ! echo "$LIST" | grep -qi hello \
-   && [ "${GENS:-0}" -ge 2 ]; then
+if grep -qi cowsay "$LIST" 2>/dev/null && ! grep -qi hello "$LIST" 2>/dev/null && [ "${GENS:-0}" -ge 2 ]; then
     echo "Nice, you successfully rolled back a generation!"
     cat /flag
 else
     echo "Not yet. Install cowsay, then hello, then roll back so only cowsay remains."
-    echo "Inspect your state with: nix profile list or nix profile history"
+    echo "Then capture your state:"
+    echo "  nix profile list > ~/list.txt"
+    echo "  nix profile history > ~/history.txt"
 fi
